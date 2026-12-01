@@ -1,0 +1,21 @@
+# AUR packages. Installed with paru (or yay): -S --needed
+
+# CLI
+cheat
+symfony-cli
+lazyjournal
+adr-tools
+wrk
+k6
+
+# Desktop
+slack-desktop
+google-chrome
+sublime-text-4
+1password
+1password-cli
+spotify
+zoom
+viber
+todoist-appimage
+notion-app-electron

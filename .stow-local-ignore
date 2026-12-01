@@ -3,6 +3,7 @@
 .gitignore
 
 # Setup files
+\.os
 install.sh
 
 README.md

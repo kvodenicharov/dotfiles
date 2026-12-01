@@ -1,0 +1,91 @@
+# Official repos (core/extra/multilib). Installed with: pacman -S --needed
+# Names not found in the enabled repos are skipped with a warning.
+
+# Base / shell
+base-devel
+git
+github-cli
+stow
+zsh
+curl
+wget
+unzip
+openssh
+gnupg
+
+# Neovim and what the config needs (treesitter CLI, telescope, image.nvim, diagram.nvim, Mason, lazy rocks)
+neovim
+tree-sitter-cli
+ripgrep
+fd
+lua51
+luarocks
+imagemagick
+ghostscript
+mermaid-cli
+nodejs
+npm
+prettier
+python
+uv
+
+# CLI tools used by .zshrc / aliases
+fzf
+bat
+eza
+zoxide
+git-delta
+jq
+yq
+btop
+htop
+duf
+tmux
+tealdeer
+navi
+thefuck
+grc
+tidy
+wl-clipboard # system clipboard on Wayland (nvim, tmux-yank)
+playerctl # tmux-kanagawa status bar
+bat-extras
+hyperfine
+tokei
+grex
+man-db
+man-pages
+
+# Git, containers, Kubernetes TUI
+lazygit
+lazydocker
+docker
+docker-buildx
+docker-compose
+k9s
+
+# Cloud
+aws-cli-v2
+
+# Languages
+php
+composer
+jdk-openjdk # sonarlint-language-server (Mason) needs Java
+
+# HTTP / load testing
+siege
+vegeta
+curlie
+
+# Desktop
+ghostty
+spectacle
+firefox
+vivaldi
+thunderbird
+discord
+ttf-hack-nerd
+syncthing
+networkmanager-openvpn # Tunnelblick replacement
+ddcutil # external monitor brightness (KDE Plasma uses it)
+presenterm
+steam

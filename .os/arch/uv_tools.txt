@@ -1,0 +1,3 @@
+# Python CLIs installed with: uv tool install <name>
+posting
+bagels

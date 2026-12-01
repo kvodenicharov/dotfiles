@@ -1,0 +1,65 @@
+%YAML 1.2
+---
+name: Symfony Log
+file_extensions:
+  - log
+scope: text.log.symfony
+
+contexts:
+  main:
+    # Timestamps - bright
+    - match: '\[[0-9]{4}-[0-9]{2}-[0-9]{2}T[^\]]+\]'
+      scope: string.quoted.double
+
+    # Log levels - CRITICAL (bright/bold red)
+    - match: '\.(CRITICAL)\b'
+      scope: string.regexp
+
+    # Log levels - ERROR (red)
+    - match: '\.(ERROR)\b'
+      scope: keyword.control
+
+    # Log levels - WARNING
+    - match: '\.(WARNING|WARN)\b'
+      scope: constant.numeric
+
+    # Log levels - INFO
+    - match: '\.(INFO)\b'
+      scope: entity.name.function
+
+    # Log levels - DEBUG
+    - match: '\.(DEBUG)\b'
+      scope: comment.block
+
+    # Error field (highlighted)
+    - match: '\bError:'
+      scope: markup.heading
+
+    # HTTP terms
+    - match: '\b(Response Code|Request headers|User-Agent|Content-Type|Content-Length|Host|Request|Response|POST|GET|PUT|DELETE|PATCH|HTTP/\d\.\d|x-access-token):'
+      scope: entity.name.class
+
+    # UUIDs
+    - match: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+      scope: constant.language
+
+    # JSON objects
+    - match: '\{'
+      push: json_object
+
+    # Strings in quotes
+    - match: '"'
+      push: double_quoted_string
+
+  json_object:
+    - meta_scope: storage.type
+    - match: '\}'
+      pop: true
+    - match: '"[^"]*"'
+      scope: support.function
+    - include: main
+
+  double_quoted_string:
+    - meta_scope: string.quoted.double
+    - match: '"'
+      pop: true

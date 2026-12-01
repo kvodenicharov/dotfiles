@@ -6,7 +6,7 @@ alias lt="eza --tree --icons -a -I '.git|__pycache__|.mypy_cache|.ipynb_checkpoi
 alias as="alias | grep"
 alias vim="nvim"
 alias v="vim"
-alias p="pamac"
+alias p="paru"
 
 alias f="fuck"
 
@@ -25,3 +25,7 @@ alias ld='lazydocker'
 # Cell Home wifi band control (shared SSID across 2.4/5 GHz)
 alias wifi5='nmcli connection modify "Cell Home" wifi.band a && nmcli connection up "Cell Home"'
 alias wifiauto='nmcli connection modify "Cell Home" wifi.band "" && nmcli connection up "Cell Home"'
+
+# bat
+alias batp='prettybat'
+sym-tail() { tail -f "$@" | bat --paging=never -l "Symfony Log" --color=always --style=full,-numbers; }

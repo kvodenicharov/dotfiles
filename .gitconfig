@@ -3,10 +3,18 @@
 	email = kirilvodenicharov@gmail.com
 [core]
 	editor = nvim
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+[diff]
+	colorMoved = default
 [color]
 	ui = auto
 	diff = auto
 [color "branch"]
-    current = blue
+	current = blue
 [include]
-    path = ~/.gitconfig-secrets
+	path = ~/.gitconfig-secrets

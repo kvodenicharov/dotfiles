@@ -2,6 +2,12 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# Personal scripts (~/.bin) and user-local binaries (uv tools, claude, ...)
+export PATH="$HOME/.bin:$HOME/.local/bin:$PATH"
+
+# Let gpg prompt for the passphrase in the current terminal (commit signing)
+export GPG_TTY=$(tty)
+
 export ZSH="$HOME/.oh-my-zsh"
 
 ZSH_THEME="powerlevel10k/powerlevel10k"

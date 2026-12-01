@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mfontanini/presenterm/master/config-file-schema.json
 defaults:
   # override the terminal font size when in windows or when using sixel.
-  terminal_font_size: 16
+  terminal_font_size: 22
 
   # the theme to use by default in every presentation unless overridden.
   theme: tokyonight-storm
@@ -34,7 +34,7 @@ options:
   strict_front_matter_parsing: true
 
   # whether to treat a thematic break as a slide end.
-  end_slide_shorthand: false
+  end_slide_shorthand: true
 
   auto_render_languages:
     - mermaid

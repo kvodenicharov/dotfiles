@@ -1,8 +1,7 @@
 return {
 	{
 		"folke/tokyonight.nvim",
-		lazy = false,
-		priority = 1000,
+		lazy = true, -- available via :colorscheme tokyonight
 		opts = {
 			style = "storm",
 			transparent = false,
@@ -17,11 +16,11 @@ return {
 	{
 		"catppuccin/nvim",
 		name = "catppuccin",
+		lazy = false,
 		priority = 1000,
 		opts = {
 			integrations = {
 				alpha = true,
-				fzf = true,
 				harpoon = true,
 				indent_blankline = {
 					enabled = true,
@@ -30,14 +29,13 @@ return {
 					enabled = true,
 				},
 				noice = true,
-				cmp = true,
+				blink_cmp = true,
+				fzf = true,
+				gitsigns = true,
 				notify = true,
 				nvim_surround = true,
 				treesitter = true,
 				rainbow_delimiters = true,
-				snacks = {
-					enabled = true,
-				},
 				which_key = true,
 			},
 		},
@@ -48,8 +46,7 @@ return {
 	},
 	{
 		"rebelot/kanagawa.nvim",
-		lazy = false,
-		priority = 1000,
+		lazy = true, -- available via :colorscheme kanagawa
 		opts = {
 			background = {
 				dark = "wave",

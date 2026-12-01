@@ -1,9 +1,8 @@
 return {
 	"nvim-lualine/lualine.nvim",
 	version = "*",
+	event = "VeryLazy",
 	dependencies = {
-		"nvim-tree/nvim-web-devicons",
-		"f-person/git-blame.nvim",
 		"folke/noice.nvim",
 	},
 	opts = function()
@@ -29,10 +28,29 @@ return {
 			},
 			sections = {
 				lualine_a = { "mode" },
-				lualine_b = { "branch", "diff", "diagnostics" },
+				lualine_b = {
+					"branch",
+					{
+						"diff",
+						source = function()
+							local g = vim.b.gitsigns_status_dict
+							if g then
+								return { added = g.added, modified = g.changed, removed = g.removed }
+							end
+						end,
+					},
+					"diagnostics",
+				},
 				lualine_c = { { "filename", path = 4 } },
 				lualine_x = {
-					{ require("gitblame").get_current_blame_text, cond = require("gitblame").is_blame_text_available },
+					{
+						function()
+							return vim.b.gitsigns_blame_line or ""
+						end,
+						cond = function()
+							return vim.b.gitsigns_blame_line ~= nil
+						end,
+					},
 					"encoding",
 					"filetype",
 				},

@@ -1,7 +1,14 @@
 return {
 	"nvim-mini/mini.nvim",
 	version = false,
+	lazy = false,
+	priority = 900, -- icons must exist before bufferline/lualine/alpha load
 	config = function()
+		-- Icons for everything; also answers require("nvim-web-devicons") for plugins that ask for it
+		local icons = require("mini.icons")
+		icons.setup()
+		icons.mock_nvim_web_devicons()
+
 		local files = require("mini.files")
 
 		files.setup({
@@ -70,7 +77,5 @@ return {
 				})
 			end,
 		})
-
-		require("mini.icons").setup()
 	end,
 }

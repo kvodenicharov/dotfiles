@@ -1,7 +1,7 @@
 return {
 	"akinsho/bufferline.nvim",
 	version = "*",
-	dependencies = { "nvim-tree/nvim-web-devicons" },
+	event = "VeryLazy",
 	opts = {
 		options = {
 			separator_style = "slope",
@@ -13,13 +13,8 @@ return {
 			},
 			offsets = {
 				{
-					filetype = "undotree",
+					filetype = "nvim-undotree",
 					text = "UndoTree",
-					separator = true,
-				},
-				{
-					filetype = "NvimTree",
-					text = "File Explorer",
 					separator = true,
 				},
 			},

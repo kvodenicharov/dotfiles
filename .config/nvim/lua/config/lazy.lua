@@ -18,14 +18,22 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup({
 	spec = {
 		{ import = "config.plugins" },
-		{ import = "config.plugins/lsp" },
-		{ import = "config.plugins/qol" },
-		{ import = "config.plugins/visual" },
-		{ import = "config.plugins/org" },
+		{ import = "config.plugins.lsp" },
+		{ import = "config.plugins.qol" },
+		{ import = "config.plugins.visual" },
+		{ import = "config.plugins.org" },
 	},
+	install = { colorscheme = { "catppuccin" } },
 	checker = {
 		enabled = true,
 		notify = true,
 		frequency = 86400, -- Every day
+	},
+	change_detection = { notify = false },
+	performance = {
+		rtp = {
+			-- Built-in plugins this config never uses (mini.files replaces netrw)
+			disabled_plugins = { "gzip", "netrwPlugin", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
+		},
 	},
 })

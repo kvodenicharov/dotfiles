@@ -1,18 +1,18 @@
 return {
 	"mason-org/mason-lspconfig.nvim",
+	event = { "BufReadPre", "BufNewFile" },
 	dependencies = {
 		{ "mason-org/mason.nvim", opts = {} },
 		"neovim/nvim-lspconfig",
-		"hrsh7th/cmp-nvim-lsp",
+		"saghen/blink.cmp",
 	},
 	opts = {
 		automatic_enable = true,
 	},
 	config = function(_, opts)
 		vim.lsp.config("*", {
-			capabilities = require("cmp_nvim_lsp").default_capabilities(),
+			capabilities = require("blink.cmp").get_lsp_capabilities(),
 		})
-		local mlc = require("mason-lspconfig")
-		mlc.setup(opts)
+		require("mason-lspconfig").setup(opts)
 	end,
 }

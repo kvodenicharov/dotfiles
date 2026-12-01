@@ -2,6 +2,7 @@ return {
 	"lukas-reineke/indent-blankline.nvim",
 	dependencies = "HiPhish/rainbow-delimiters.nvim",
 	main = "ibl",
+	event = { "BufReadPost", "BufNewFile" },
 	config = function(_)
 		local highlight = {
 			"RainbowRed",

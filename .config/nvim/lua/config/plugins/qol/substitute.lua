@@ -1,17 +1,14 @@
 return {
 	"gbprod/substitute.nvim",
-	config = function()
-		local s = require("substitute")
-		s.setup({
-			on_substitute = function()
-				vim.cmd('echo "Substitution done"')
-			end,
-		})
-
-		vim.keymap.set("n", "s", require("substitute").operator, { noremap = true })
-		vim.keymap.set("n", "ss", require("substitute").line, { noremap = true })
-		vim.keymap.set("n", "S", require("substitute").eol, { noremap = true })
-		vim.keymap.set("x", "s", require("substitute").visual, { noremap = true })
-	end,
+	keys = {
+		{ "s", function() require("substitute").operator() end, desc = "Substitute (operator)" },
+		{ "ss", function() require("substitute").line() end, desc = "Substitute Line" },
+		{ "S", function() require("substitute").eol() end, desc = "Substitute to EOL" },
+		{ "s", function() require("substitute").visual() end, mode = "x", desc = "Substitute Selection" },
+	},
+	opts = {
+		on_substitute = function()
+			vim.cmd('echo "Substitution done"')
+		end,
+	},
 }
-

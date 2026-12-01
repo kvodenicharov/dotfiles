@@ -34,8 +34,12 @@ vim.opt.mouse = "a"
 
 vim.opt.signcolumn = "yes"
 
--- Completion settings
-vim.opt.completeopt = { "menu", "menuone", "noselect" }
+-- Diagnostics: Neovim 0.11+ no longer shows them inline by default
+vim.diagnostic.config({
+	virtual_text = { spacing = 2, source = "if_many" },
+	severity_sort = true,
+	float = { border = "rounded", source = "if_many" },
+})
 
 -- Note: no vim.paste override needed — Neovim's bracketed paste goes through
 -- nvim_put(), which never applies autoindent/smartindent/indentexpr.

@@ -2,4 +2,5 @@
 -- Q remove region. Full list: :help vm-mappings
 return {
 	"mg979/vim-visual-multi",
+	event = "VeryLazy",
 }

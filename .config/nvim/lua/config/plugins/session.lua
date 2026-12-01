@@ -6,6 +6,8 @@ return {
 		auto_restore = false,
 		auto_restore_last_session = false,
 		suppressed_dirs = { "~/", "~/Downloads", "/", "~/work" },
+		-- Use fzf-lua for :SessionSearch; don't pull telescope in at startup
+		session_lens = { picker = "fzf", load_on_setup = false },
 	},
 	config = function(_, opts)
 		require("auto-session").setup(opts)

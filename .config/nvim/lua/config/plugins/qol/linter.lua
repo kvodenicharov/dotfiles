@@ -8,9 +8,8 @@ return {
 			javascriptreact = { "eslint_d" },
 			typescriptreact = { "eslint_d" },
 			svelte = { "eslint_d" },
-			python = { "pylint" },
 			php = { "phpstan", "phpcs" },
-			bash = { "shellcheck" },
+			sh = { "shellcheck" },
 		}
 
 		vim.keymap.set("n", "<leader>l", function()

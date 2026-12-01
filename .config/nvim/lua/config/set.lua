@@ -15,7 +15,7 @@ vim.opt.textwidth = 120
 
 vim.opt.swapfile = false
 vim.opt.backup = false
-vim.opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
+vim.opt.undodir = vim.fn.stdpath("data") .. "/undo"
 vim.opt.undofile = true
 
 vim.opt.hlsearch = false
@@ -27,8 +27,15 @@ vim.opt.isfname:append("@-@")
 
 vim.opt.updatetime = 50
 
-vim.opt.encoding = "UTF-8"
-
 vim.opt.termguicolors = true
 
+-- Enable mouse support for better selection
+vim.opt.mouse = "a"
+
 vim.opt.signcolumn = "yes"
+
+-- Completion settings
+vim.opt.completeopt = { "menu", "menuone", "noselect" }
+
+-- Note: no vim.paste override needed — Neovim's bracketed paste goes through
+-- nvim_put(), which never applies autoindent/smartindent/indentexpr.

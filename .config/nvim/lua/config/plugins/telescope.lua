@@ -5,7 +5,7 @@ return {
 	},
 	{
 		"nvim-telescope/telescope.nvim",
-		version = "0.1.x",
+		version = false,
 		dependencies = {
 			"nvim-lua/plenary.nvim",
 			"nvim-telescope/telescope-fzf-native.nvim",

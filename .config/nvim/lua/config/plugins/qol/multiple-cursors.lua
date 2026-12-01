@@ -1,11 +1,5 @@
+-- Built-in VM maps: <C-n> find word under cursor, <C-Down>/<C-Up> add cursor,
+-- Q remove region. Full list: :help vm-mappings
 return {
 	"mg979/vim-visual-multi",
-	config = function(_)
-		-- Keymaps for Visual Multi actions
-		vim.keymap.set("n", "<leader>va", ":MultiAdd<CR>", { desc = "Cursor Add" })
-		vim.keymap.set("n", "<leader>vd", ":MultiRemove<CR>", { desc = "Cursor Remove" })
-		vim.keymap.set("n", "<leader>vf", ":MultiFind<CR>", { desc = "Cursor Find Word and Add" })
-		vim.keymap.set("n", "<leader>ve", ":MultiEdit<CR>", { desc = "Curor Edit Multiple" })
-	end,
 }
-

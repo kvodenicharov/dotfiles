@@ -1,8 +1,5 @@
 return {
-	"Pocco81/auto-save.nvim",
-	opts = {
-		execution_message = {
-			message = "",
-		},
-	},
+	"okuuva/auto-save.nvim",
+	event = { "InsertLeave", "TextChanged" },
+	opts = {},
 }

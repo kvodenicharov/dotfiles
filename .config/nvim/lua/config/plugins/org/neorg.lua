@@ -1,7 +1,7 @@
 return {
 	"nvim-neorg/neorg",
 	lazy = false,
-	version = "*",
+	version = false,
 	config = function()
 		require("neorg").setup({
 			load = {

@@ -1,0 +1,15 @@
+{
+  "name": "dotfiles",
+  "owner": {
+    "name": "Kiril Vodenicharov"
+  },
+  "description": "Claude Code plugins installed by the dotfiles install script",
+  "plugins": [
+    {
+      "name": "focus-colors",
+      "source": "./plugins/focus-colors",
+      "description": "Colours the terminal transcript so the important parts stand out.",
+      "category": "productivity"
+    }
+  ]
+}

@@ -215,6 +215,7 @@ tmux
 todoist
 todoist-cli
 tree-sitter
+tree-sitter-cli
 typescript
 unbound
 unibilium

@@ -4,6 +4,7 @@ return {
 	keys = {
 		{ "<leader>ff", "<cmd>FzfLua files<CR>", desc = "Find Files" },
 		{ "<leader>fp", "<cmd>FzfLua git_files<CR>", desc = "Find Git Files" },
+		{ "<leader>fm", "<cmd>FzfLua git_status<CR>", desc = "Find Modified Files" },
 		{ "<leader>fg", "<cmd>FzfLua live_grep<CR>", desc = "Find w/ Grep" },
 		{ "<leader>fx", "<cmd>FzfLua treesitter<CR>", desc = "Find TS" },
 		{ "<leader>fv", "<cmd>FzfLua nvim_options<CR>", desc = "Find Vim Opts" },

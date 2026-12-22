@@ -360,6 +360,60 @@ setup_symlinks() {
     fi
 }
 
+# Import the shared rules in claude/CLAUDE.md from ~/.claude/CLAUDE.md. That file
+# stays a real local file (not a symlink) so machine-specific rules and anything
+# other installers write into it never land in this repo.
+link_claude_md() {
+    local shared="$DOTFILES_DIR/claude/CLAUDE.md"
+    local target="$HOME/.claude/CLAUDE.md"
+    [[ -f "$shared" ]] || return 0
+
+    local ref="$shared"
+    [[ "$shared" == "$HOME/"* ]] && ref="~/${shared#"$HOME/"}"
+    local line="@$ref"
+
+    if [[ -f "$target" ]] && grep -qxF "$line" "$target"; then
+        return 0
+    fi
+    print_header "Claude Code global rules"
+    mkdir -p "$HOME/.claude"
+    if [[ -s "$target" ]]; then
+        local tmp
+        tmp="$(mktemp)"
+        { echo "$line"; echo; cat "$target"; } >"$tmp"
+        cp "$target" "$target.bak-$(date +%Y%m%d-%H%M%S)"
+        mv "$tmp" "$target"
+    else
+        echo "$line" >"$target"
+    fi
+    print_success "~/.claude/CLAUDE.md imports $ref"
+}
+
+# Claude Code plugins from the local marketplace in .claude-plugins
+install_claude_plugins() {
+    local marketplace="$DOTFILES_DIR/.claude-plugins"
+    [[ -f "$marketplace/.claude-plugin/marketplace.json" ]] || return 0
+    command_exists claude || {
+        print_warning "Claude Code not installed, skipping its plugins."
+        echo "Install them later with: claude plugin install focus-colors --marketplace $marketplace"
+        return 0
+    }
+
+    print_header "Claude Code plugins"
+    confirm "Install the focus-colors Claude Code plugin?" || return 0
+
+    # The same plugin from another marketplace would colour everything twice
+    if claude plugin list --json 2>/dev/null | grep -q '"id": "focus-colors@'; then
+        print_warning "focus-colors is already installed, skipping."
+        return 0
+    fi
+    if claude plugin install focus-colors --marketplace "$marketplace"; then
+        print_success "focus-colors installed (restart Claude Code to load it)"
+    else
+        print_warning "claude plugin install focus-colors failed"
+    fi
+}
+
 # Main installation process
 main() {
     if [[ "$EUID" -eq 0 ]]; then
@@ -391,6 +445,8 @@ main() {
     setup_secret_files
     setup_symlinks
     set_default_shell
+    link_claude_md
+    install_claude_plugins
 
     print_header "Installation Complete!"
     echo "Your dotfiles have been set up successfully."

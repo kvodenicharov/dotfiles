@@ -360,6 +360,31 @@ setup_symlinks() {
     fi
 }
 
+# Claude Code plugins from the local marketplace in .claude-plugins
+install_claude_plugins() {
+    local marketplace="$DOTFILES_DIR/.claude-plugins"
+    [[ -f "$marketplace/.claude-plugin/marketplace.json" ]] || return 0
+    command_exists claude || {
+        print_warning "Claude Code not installed, skipping its plugins."
+        echo "Install them later with: claude plugin install focus-colors --marketplace $marketplace"
+        return 0
+    }
+
+    print_header "Claude Code plugins"
+    confirm "Install the focus-colors Claude Code plugin?" || return 0
+
+    # The same plugin from another marketplace would colour everything twice
+    if claude plugin list --json 2>/dev/null | grep -q '"id": "focus-colors@'; then
+        print_warning "focus-colors is already installed, skipping."
+        return 0
+    fi
+    if claude plugin install focus-colors --marketplace "$marketplace"; then
+        print_success "focus-colors installed (restart Claude Code to load it)"
+    else
+        print_warning "claude plugin install focus-colors failed"
+    fi
+}
+
 # Main installation process
 main() {
     if [[ "$EUID" -eq 0 ]]; then
@@ -391,6 +416,7 @@ main() {
     setup_secret_files
     setup_symlinks
     set_default_shell
+    install_claude_plugins
 
     print_header "Installation Complete!"
     echo "Your dotfiles have been set up successfully."

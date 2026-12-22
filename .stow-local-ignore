@@ -7,3 +7,6 @@
 install.sh
 
 README.md
+
+# Claude Code plugins, installed by install.sh rather than linked
+\.claude-plugins

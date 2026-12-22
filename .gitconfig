@@ -18,3 +18,5 @@
 	current = blue
 [include]
 	path = ~/.gitconfig-secrets
+[pull]
+	rebase = false

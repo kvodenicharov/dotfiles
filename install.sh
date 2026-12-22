@@ -360,6 +360,35 @@ setup_symlinks() {
     fi
 }
 
+# Import the shared rules in claude/CLAUDE.md from ~/.claude/CLAUDE.md. That file
+# stays a real local file (not a symlink) so machine-specific rules and anything
+# other installers write into it never land in this repo.
+link_claude_md() {
+    local shared="$DOTFILES_DIR/claude/CLAUDE.md"
+    local target="$HOME/.claude/CLAUDE.md"
+    [[ -f "$shared" ]] || return 0
+
+    local ref="$shared"
+    [[ "$shared" == "$HOME/"* ]] && ref="~/${shared#"$HOME/"}"
+    local line="@$ref"
+
+    if [[ -f "$target" ]] && grep -qxF "$line" "$target"; then
+        return 0
+    fi
+    print_header "Claude Code global rules"
+    mkdir -p "$HOME/.claude"
+    if [[ -s "$target" ]]; then
+        local tmp
+        tmp="$(mktemp)"
+        { echo "$line"; echo; cat "$target"; } >"$tmp"
+        cp "$target" "$target.bak-$(date +%Y%m%d-%H%M%S)"
+        mv "$tmp" "$target"
+    else
+        echo "$line" >"$target"
+    fi
+    print_success "~/.claude/CLAUDE.md imports $ref"
+}
+
 # Claude Code plugins from the local marketplace in .claude-plugins
 install_claude_plugins() {
     local marketplace="$DOTFILES_DIR/.claude-plugins"
@@ -416,6 +445,7 @@ main() {
     setup_secret_files
     setup_symlinks
     set_default_shell
+    link_claude_md
     install_claude_plugins
 
     print_header "Installation Complete!"

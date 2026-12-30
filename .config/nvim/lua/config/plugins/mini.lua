@@ -9,6 +9,53 @@ return {
 		icons.setup()
 		icons.mock_nvim_web_devicons()
 
+		-- Text objects: a/i + ( [ { " ' ` t(ag) f(unction call) a(rgument) q(uote) b(racket),
+		-- plus an/in (next) and al/il (last), e.g. `cina` = change inside next argument
+		require("mini.ai").setup({ n_lines = 500 })
+
+		-- Surround, with the nvim-surround keys it replaces: ys{motion}{char}, ds{char},
+		-- cs{old}{new}, yss for the line and S in visual mode
+		require("mini.surround").setup({
+			mappings = {
+				add = "ys",
+				delete = "ds",
+				replace = "cs",
+				find = "",
+				find_left = "",
+				highlight = "",
+				update_n_lines = "",
+				suffix_last = "",
+				suffix_next = "",
+			},
+			search_method = "cover_or_next",
+		})
+		vim.keymap.del("x", "ys")
+		vim.keymap.set(
+			"x",
+			"S",
+			[[:<C-u>lua MiniSurround.add('visual')<CR>]],
+			{ silent = true, desc = "Surround Selection" }
+		)
+		vim.keymap.set("n", "yss", "ys_", { remap = true, desc = "Surround Line" })
+
+		-- Auto-close brackets and quotes (replaces nvim-autopairs)
+		require("mini.pairs").setup()
+
+		-- Operators (replaces substitute.nvim): s{motion} / ss / visual s put the register over
+		-- the text without yanking it; gm duplicates, gs sorts, g= evaluates.
+		-- Exchange is off: its default gx would shadow the built-in "open URL under cursor".
+		require("mini.operators").setup({
+			replace = { prefix = "s" },
+			exchange = { prefix = "" },
+		})
+		vim.keymap.set("n", "S", "s$", { remap = true, desc = "Substitute to EOL" })
+
+		-- gS toggles between a one-line and a one-item-per-line argument list / table / array
+		require("mini.splitjoin").setup()
+
+		-- Delete a buffer without closing its window (see visual/bufferline.lua)
+		require("mini.bufremove").setup()
+
 		local files = require("mini.files")
 
 		files.setup({
@@ -51,15 +98,20 @@ return {
 			end
 		end
 
-		vim.api.nvim_set_keymap("n", "<leader>fr", "", {
-			desc = "File Explorer",
-			callback = function()
-				if not files.close() then
-					files.open(vim.api.nvim_buf_get_name(0))
-					files.reveal_cwd()
-				end
-			end,
-		})
+		vim.keymap.set("n", "<leader>fr", function()
+			if files.close() then
+				return
+			end
+			-- Unnamed and special buffers (dashboard, terminal, not-yet-written files) have
+			-- no path on disk, which mini.files rejects: fall back to the working directory.
+			local path = vim.api.nvim_buf_get_name(0)
+			if path ~= "" and vim.uv.fs_stat(path) then
+				files.open(path)
+				files.reveal_cwd()
+			else
+				files.open()
+			end
+		end, { desc = "File Explorer (current file)" })
 
 		vim.api.nvim_create_autocmd("User", {
 			pattern = "MiniFilesBufferCreate",

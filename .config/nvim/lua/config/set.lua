@@ -20,6 +20,9 @@ vim.opt.undofile = true
 
 vim.opt.hlsearch = false
 vim.opt.incsearch = true
+vim.opt.ignorecase = true -- case-insensitive search...
+vim.opt.smartcase = true -- ...unless the pattern has a capital
+vim.opt.inccommand = "split" -- live preview of :s in a split, including off-screen matches
 
 vim.opt.scrolloff = 8
 vim.opt.signcolumn = "yes"
@@ -31,8 +34,24 @@ vim.opt.termguicolors = true
 
 -- Enable mouse support for better selection
 vim.opt.mouse = "a"
+vim.opt.mousemoveevent = true -- bufferline's hover (close button) needs mouse-move events
 
-vim.opt.signcolumn = "yes"
+-- Yank/paste through the system clipboard
+vim.opt.clipboard = "unnamedplus"
+
+-- New splits open to the right and below
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+
+-- Default border for every floating window (hover, signature help, ...)
+vim.opt.winborder = "rounded"
+
+-- Folds from treesitter, all open by default; foldtext "" keeps syntax highlighting on the fold line
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldtext = ""
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
 
 -- Diagnostics: Neovim 0.11+ no longer shows them inline by default
 vim.diagnostic.config({

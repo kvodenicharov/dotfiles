@@ -18,15 +18,17 @@ return {
 			lua = { "stylua" },
 			python = { "isort", "black" },
 			sh = { "shfmt" },
-			sql = { "sql-formatter" },
+			sql = { "sql_formatter" },
 			php = { "phpcbf" },
 			["_"] = { "trim_whitespace" },
 		},
-		format_on_save = {
-			lsp_format = "fallback",
-			async = false,
-			timeout_ms = 1000,
-		},
+		format_on_save = function()
+			-- skip writes made by auto-save.nvim (see qol/auto-save.lua)
+			if vim.g.autosave_writing then
+				return
+			end
+			return { lsp_format = "fallback", timeout_ms = 1000 }
+		end,
 	},
 	keys = {
 		{

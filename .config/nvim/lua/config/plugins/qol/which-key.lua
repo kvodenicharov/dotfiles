@@ -3,6 +3,16 @@ return {
 	event = "VeryLazy",
 	opts = {
 		preset = "modern",
+		spec = {
+			{ "<leader>a", group = "Claude", mode = { "n", "v" } },
+			{ "<leader>b", group = "Buffer" },
+			{ "<leader>f", group = "Find" },
+			{ "<leader>g", group = "Git" },
+			{ "<leader>h", group = "Harpoon" },
+			{ "<leader>m", group = "Format / Markdown" },
+			{ "<leader>w", group = "Session" },
+			{ "<leader>x", group = "Trouble" },
+		},
 	},
 	config = function(_, opts)
 		require("which-key").setup(opts)
@@ -22,4 +32,3 @@ return {
 		)
 	end,
 }
-

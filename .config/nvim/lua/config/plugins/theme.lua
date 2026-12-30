@@ -33,7 +33,7 @@ return {
 				fzf = true,
 				gitsigns = true,
 				notify = true,
-				nvim_surround = true,
+				render_markdown = true,
 				treesitter = true,
 				rainbow_delimiters = true,
 				which_key = true,
@@ -49,7 +49,7 @@ return {
 		lazy = true, -- available via :colorscheme kanagawa
 		opts = {
 			background = {
-				dark = "wave",
+				dark = "dragon", -- the palette overrides below are for dragon
 				light = "lotus",
 			},
 			colors = {

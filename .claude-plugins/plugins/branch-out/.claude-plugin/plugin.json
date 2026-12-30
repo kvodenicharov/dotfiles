@@ -1,0 +1,16 @@
+{
+  "name": "branch-out",
+  "version": "1.1.0",
+  "description": "Fork the current Claude Code conversation into a new tmux window, or a new tab of the front Ghostty or iTerm2 window on macOS, so a different path can be explored without touching this one.",
+  "author": {
+    "name": "Kiril Vodenicharov"
+  },
+  "keywords": [
+    "fork",
+    "session",
+    "ghostty",
+    "iterm",
+    "tmux",
+    "tab"
+  ]
+}

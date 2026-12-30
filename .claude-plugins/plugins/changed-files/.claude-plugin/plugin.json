@@ -1,0 +1,36 @@
+{
+  "name": "changed-files",
+  "version": "0.3.0",
+  "description": "A sidebar of the session's changed files: git changes with +/- counts grouped by folder, the files Claude edited (and how often) and the ones changed in the last turn marked. A click shows a file's diff, with keys to walk the files, mark one reviewed, open it in your editor, or ask Claude about it. Below the list: branch, model, context and rate-limit usage. Nudges to commit once many files pile up.",
+  "author": {
+    "name": "Kiril Vodenicharov"
+  },
+  "keywords": [
+    "sidebar",
+    "pane",
+    "git",
+    "diff",
+    "files"
+  ],
+  "userConfig": {
+    "autoOpen": {
+      "type": "boolean",
+      "title": "Open by itself",
+      "description": "Open the sidebar when the first file changes in a session. Only in the fullscreen layout (/tui fullscreen), on a terminal of 144 columns or more. /changed-files opens it either way.",
+      "default": true
+    },
+    "nudgeFiles": {
+      "type": "number",
+      "title": "Commit nudge at",
+      "description": "When a turn ends with at least this many uncommitted files, show a toast suggesting a commit: once, and again only after the count has dropped below. 0 turns it off.",
+      "default": 8
+    },
+    "refreshSeconds": {
+      "type": "number",
+      "title": "Refresh every",
+      "description": "While the sidebar is shown, look for changed files every this many seconds, so your own edits show without waiting for a turn. 0 turns it off: the list then refreshes at each turn and shell command, and on r.",
+      "default": 5
+    }
+  },
+  "types": "./types/index.d.ts"
+}

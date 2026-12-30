@@ -1,6 +1,6 @@
 {
   "name": "focus-colors",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Colours the terminal transcript so the important parts stand out: emphasis in orange instead of bold, inline code, headings and list markers in their own colours, a coloured bar on your prompts with paths and ticket refs highlighted, a blue bar, header and toast on messages from other Claude sessions, with communicator board messages shown in the bar, and a red PROD marker under shell commands that touch production.",
   "author": {
     "name": "Kiril Vodenicharov"
@@ -26,8 +26,8 @@
     "prodPattern": {
       "type": "string",
       "title": "PROD pattern",
-      "description": "A JavaScript regular expression; a Bash command it matches gets a red PROD marker. Empty turns the marker off.",
-      "default": "\\bprod(uction)?\\b"
+      "description": "A JavaScript regular expression, matched without regard to case; a Bash command it matches gets a red PROD marker. Empty turns the marker off.",
+      "default": "(?<![a-z])prod(uction)?(?![a-z])"
     },
     "refPattern": {
       "type": "string",

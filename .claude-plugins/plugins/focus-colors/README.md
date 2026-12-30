@@ -17,7 +17,7 @@ Code blocks and tables keep Claude Code's own rendering, syntax highlighting
 included.
 
 Your prompts get a coloured bar on the left. Inline code, file paths, URLs,
-quoted text and references (`#85`, Jira keys such as `EC-1234`) are
+quoted text and references (`#85`, Jira keys such as `ABC-1234`) are
 highlighted. Slash and `!` commands keep their usual look.
 
 A message from another Claude session (the communicator plugin's board
@@ -42,7 +42,7 @@ settings:
 | Setting | Default | What it does |
 |---|---|---|
 | `palette` | `dark` | `light` for a light terminal background. |
-| `prodPattern` | `\bprod(uction)?\b` | A JavaScript regex; a Bash command it matches gets the PROD marker. Empty turns it off. Example: `my-project-123\|\bkubectl\b` |
+| `prodPattern` | `(?<![a-z])prod(uction)?(?![a-z])` | A JavaScript regex, matched without regard to case; a Bash command it matches gets the PROD marker. The default marks `prod`, `PROD`, `prod_db`, `prod1` and `production`, not `product` or `nonprod`. Empty turns it off. Example: `my-project-123\|\bkubectl\b` |
 | `refPattern` | empty | Extra references to highlight in prompts, e.g. `D\d{2,4}` for design decisions. |
 
 A pattern that doesn't compile is ignored.

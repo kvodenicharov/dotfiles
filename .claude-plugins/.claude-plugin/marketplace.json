@@ -10,6 +10,18 @@
       "source": "./plugins/focus-colors",
       "description": "Colours the terminal transcript so the important parts stand out.",
       "category": "productivity"
+    },
+    {
+      "name": "branch-out",
+      "source": "./plugins/branch-out",
+      "description": "Fork the current conversation into a new tmux window, or a new Ghostty or iTerm2 tab on macOS, to explore another path without touching this one.",
+      "category": "productivity"
+    },
+    {
+      "name": "changed-files",
+      "source": "./plugins/changed-files",
+      "description": "A sidebar of the files changed in your repository: line counts, marks for what Claude edited and what changed in the last turn, diffs on a click, reviewed ticks, open in your editor, and buttons that ask Claude to review; below, the branch, model and context used.",
+      "category": "productivity"
     }
   ]
 }

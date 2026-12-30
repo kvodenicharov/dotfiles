@@ -35,57 +35,67 @@ type Table = { Box: any; Text: any; Code: any; Markdown: any }
 
 // ---------- inline markdown ----------
 
+// A URL may hold balanced brackets (a wiki page's), and ends before a full stop.
+const URL = 'https?:\\/\\/(?:[^\\s<>()]|\\([^\\s<>()]*\\))*(?:[^\\s<>().,;:!?\'"`]|\\([^\\s<>()]*\\))'
+
 const INLINE = new RegExp(
   [
-    '(`+)([^`]|[^`][\\s\\S]*?[^`])\\1(?!`)', // 1,2 code
-    '\\*\\*(?!\\s)([\\s\\S]+?)\\*\\*', // 3 strong
-    '__(?!\\s)([\\s\\S]+?)__(?!\\w)', // 4 strong
-    '~~([\\s\\S]+?)~~', // 5 strike
-    '\\[([^\\]\\n]+)\\]\\(([^)\\s]+)\\)', // 6,7 link
-    '(?<![\\w*])\\*(?![\\s*])([^*\\n]+?)\\*(?![\\w*])', // 8 em
-    '(?<![\\w_])_(?![\\s_])([^_\\n]+?)_(?![\\w_])', // 9 em
-    '(https?:\\/\\/[^\\s<>()]+[^\\s<>().,;:!?\'"`])', // 10 bare url
+    '\\\\(?<esc>[!-\\/:-@\\[-`{-~])', // a backslash escape: the character itself
+    '(?<tick>`+)(?<code>[^`]|[^`][\\s\\S]*?[^`])\\k<tick>(?!`)',
+    '\\*\\*(?!\\s)(?<strong>[\\s\\S]+?)\\*\\*',
+    '__(?!\\s)(?<strong2>[\\s\\S]+?)__(?!\\w)',
+    '~~(?<strike>[\\s\\S]+?)~~',
+    // the two parts of a label share no character, or a line of code spans takes forever
+    '\\[(?<label>(?:`[^`\\n]*`|[^\\]\\n`])+)\\]\\((?<href>(?:[^()\\s]|\\([^()\\s]*\\))+)\\)',
+    // a closing mark does not follow a space, so `*.ts and *.js` stays as typed
+    '(?<![\\w*])\\*(?![\\s*])(?<em>[^*\\n]+?)(?<!\\s)\\*(?![\\w*])',
+    '(?<![\\w_])_(?![\\s_])(?<em2>[^_\\n]+?)(?<!\\s)_(?![\\w_])',
+    `(?<url>${URL})`,
   ].join('|'),
+  'g',
 )
 
 function inline(t: Table, s: string, key = 'i'): any[] {
   const { Text } = t
   const out: any[] = []
-  let rest = s
+  let last = 0
   let n = 0
-  while (rest.length > 0) {
-    const m = INLINE.exec(rest)
-    if (!m) {
-      out.push(rest)
-      break
-    }
-    if (m.index > 0) out.push(rest.slice(0, m.index))
+  // Over the whole string, so a lookbehind sees what came before the match.
+  for (const m of s.matchAll(INLINE)) {
+    const at = m.index ?? 0
+    if (at > last) out.push(s.slice(last, at))
+    last = at + m[0].length
+    const g = m.groups ?? {}
     const k = `${key}.${n++}`
-    if (m[2] !== undefined) {
-      out.push(<Text key={k} color={C.code}>{m[2]}</Text>)
-    } else if (m[3] !== undefined || m[4] !== undefined) {
-      out.push(<Text key={k} color={C.strong}>{inline(t, (m[3] ?? m[4]) as string, k)}</Text>)
-    } else if (m[5] !== undefined) {
-      out.push(<Text key={k} strikethrough dimColor>{inline(t, m[5], k)}</Text>)
-    } else if (m[6] !== undefined) {
-      const label = m[6]
-      const href = m[7] as string
-      out.push(<Text key={k} color={C.enumeration} underline>{label}</Text>)
-      if (label !== href) out.push(<Text key={`${k}u`} color={C.muted}>{` (${href})`}</Text>)
-    } else if (m[8] !== undefined || m[9] !== undefined) {
-      out.push(<Text key={k} color={C.emph} italic>{inline(t, (m[8] ?? m[9]) as string, k)}</Text>)
-    } else if (m[10] !== undefined) {
-      out.push(<Text key={k} color={C.bullet} underline>{m[10]}</Text>)
+    const strong = g.strong ?? g.strong2
+    const em = g.em ?? g.em2
+    if (g.esc !== undefined) {
+      out.push(g.esc)
+    } else if (g.code !== undefined) {
+      out.push(<Text key={k} color={C.code}>{g.code}</Text>)
+    } else if (strong !== undefined) {
+      out.push(<Text key={k} color={C.strong}>{inline(t, strong, k)}</Text>)
+    } else if (g.strike !== undefined) {
+      out.push(<Text key={k} strikethrough dimColor>{inline(t, g.strike, k)}</Text>)
+    } else if (g.label !== undefined) {
+      const href = g.href as string
+      out.push(<Text key={k} color={C.enumeration} underline>{inline(t, g.label, k)}</Text>)
+      if (g.label !== href) out.push(<Text key={`${k}u`} color={C.muted}>{` (${href})`}</Text>)
+    } else if (em !== undefined) {
+      out.push(<Text key={k} color={C.emph} italic>{inline(t, em, k)}</Text>)
+    } else if (g.url !== undefined) {
+      out.push(<Text key={k} color={C.bullet} underline>{g.url}</Text>)
     }
-    rest = rest.slice(m.index + m[0].length)
   }
+  if (last < s.length) out.push(s.slice(last))
   return out
 }
 
 // ---------- block markdown ----------
 
 const FENCE = /^(\s*)(`{3,}|~{3,})\s*([\w+#.-]*)/
-const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/
+// A closing run of #s needs a space before it: `## C#` keeps its name.
+const HEADING = /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/
 const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/
 const QUOTE = /^\s*>\s?(.*)$/
 const LIST = /^(\s*)([-*+]|\d{1,3}[.)])\s+(\[[ xX]\]\s+)?(.*)$/
@@ -189,36 +199,51 @@ function blocks(t: Table, md: string, columns: number): any[] {
       continue
     }
 
-    // paragraph: soft-wrapped lines join with a space, as markdown does
-    const para: string[] = []
+    // paragraph: soft-wrapped lines join with a space, as markdown does; a line
+    // ending in two spaces or a backslash breaks there
+    let para = ''
+    let glue = ''
     while (i < lines.length) {
       const next = lines[i] as string
       if (next.trim() === '' || FENCE.test(next) || TABLE.test(next) || HEADING.test(next) || RULE.test(next) || QUOTE.test(next) || LIST.test(next)) break
-      para.push(next.replace(/\s+$/, ''))
+      const isBreak = / {2,}$|\\$/.test(next)
+      para += glue + next.replace(/(\s+|\\)$/, '')
+      glue = isBreak ? '\n' : ' '
       i++
     }
-    push(<Text key={k}>{inline(t, para.join(' '), k)}</Text>)
+    // A backslash with no line after it is text: `C:\`.
+    if ((lines[i - 1] as string).endsWith('\\')) para += '\\'
+    push(<Text key={k}>{inline(t, para, k)}</Text>)
   }
   return out
 }
 
 // ---------- prompt highlighting ----------
 
-// Refs: #85, JIRA-123, plus the person's own pattern (`refPattern`).
+// Names shaped like a Jira key that are not one.
+const NOT_REFS = 'UTF|UTC|GMT|SHA|MD|ISO|RFC|CVE|HTTP|TLS|SSL|AES|RSA|GPT|COVID|IPV|ES|CP'
+
+// Refs: #85, JIRA-123, plus the person's own pattern (`refPattern`). The groups
+// are named, so a group in that pattern does not renumber them.
 function promptPattern(extraRefs: string): RegExp {
-  const refs = ['#\\d+', '[A-Z][A-Z0-9]+-\\d+']
+  const refs = ['#\\d+', `(?!(?:${NOT_REFS})-)[A-Z][A-Z0-9]+-\\d+`]
   if (extraRefs && compiles(extraRefs)) refs.unshift(`(?:${extraRefs})`)
-  return new RegExp(
+  const source = (r: string[]) =>
     [
-      '(`[^`\\n]+`)', // 1 code
-      '(https?:\\/\\/[^\\s<>()]+[^\\s<>().,;:!?\'"`])', // 2 url
-      '(\\[Pasted text[^\\]]*\\]|\\[Image[^\\]]*\\])', // 3 paste markers
-      '((?<![\\w/.-])(?:~|\\.{1,2})?\\/?(?:[\\w.-]+\\/)+[\\w.-]+(?::\\d+)?)', // 4 path
-      `((?<![\\w-])(?:${refs.join('|')})(?![\\w-]))`, // 5 refs
-      '("[^"\\n]{2,}")', // 6 quoted
-    ].join('|'),
-    'g',
-  )
+      '(?<fcCode>`[^`\\n]+`)',
+      `(?<fcUrl>${URL})`,
+      '(?<fcPaste>\\[Pasted text[^\\]]*\\]|\\[Image[^\\]]*\\])',
+      // ends on a letter, digit or dash, so a sentence's full stop stays outside
+      '(?<fcPath>(?<![\\w/.-])(?:~|\\.{1,2})?\\/?(?:[\\w.-]+\\/)+[\\w.-]*[\\w-](?::\\d+)?)',
+      `(?<fcRef>(?<![\\w-])(?:${r.join('|')})(?![\\w-]))`,
+      '(?<fcQuoted>"[^"\\n]{2,}")',
+    ].join('|')
+  try {
+    return new RegExp(source(refs), 'g')
+  } catch {
+    // The person's pattern compiles alone but not here (a group named as ours).
+    return new RegExp(source(refs.slice(-2)), 'g')
+  }
 }
 
 function compiles(source: string): boolean {
@@ -232,6 +257,14 @@ function compiles(source: string): boolean {
 
 let PROMPT = promptPattern('')
 
+// `and/or` and `12/30/2026` have a path's shape: a path starts at a root or a
+// dot, names a file with an extension, or is three parts deep with a letter.
+function isPath(s: string): boolean {
+  if (/^(?:~|\.{0,2})\//.test(s)) return true
+  if (/\.[A-Za-z][\w-]*(?::\d+)?$/.test(s)) return true
+  return /[A-Za-z]/.test(s) && s.split('/').length > 2
+}
+
 function promptSpans(t: Table, s: string): any[] {
   const { Text } = t
   const out: any[] = []
@@ -240,13 +273,16 @@ function promptSpans(t: Table, s: string): any[] {
   for (const m of s.matchAll(PROMPT)) {
     const at = m.index ?? 0
     if (at > last) out.push(s.slice(last, at))
+    const g = m.groups ?? {}
     const k = `p${n++}`
-    if (m[1]) out.push(<Text key={k} color={C.code}>{m[1]}</Text>)
-    else if (m[2]) out.push(<Text key={k} color={C.bullet} underline>{m[2]}</Text>)
-    else if (m[3]) out.push(<Text key={k} dimColor>{m[3]}</Text>)
-    else if (m[4]) out.push(<Text key={k} color={C.enumeration}>{m[4]}</Text>)
-    else if (m[5]) out.push(<Text key={k} color={C.strong}>{m[5]}</Text>)
-    else if (m[6]) out.push(<Text key={k} color={C.emph}>{m[6]}</Text>)
+    if (g.fcCode) out.push(<Text key={k} color={C.code}>{g.fcCode}</Text>)
+    else if (g.fcUrl) out.push(<Text key={k} color={C.bullet} underline>{g.fcUrl}</Text>)
+    else if (g.fcPaste) out.push(<Text key={k} dimColor>{g.fcPaste}</Text>)
+    else if (g.fcPath && isPath(g.fcPath)) out.push(<Text key={k} color={C.enumeration}>{g.fcPath}</Text>)
+    else if (g.fcRef) out.push(<Text key={k} color={C.strong}>{g.fcRef}</Text>)
+    else if (g.fcQuoted) out.push(<Text key={k} color={C.emph}>{g.fcQuoted}</Text>)
+    // Whatever matched is drawn: text is never dropped.
+    else out.push(m[0])
     last = at + m[0].length
   }
   if (last < s.length) out.push(s.slice(last))
@@ -313,7 +349,8 @@ function noticeIds(text: string): string[] {
 export const register: Register = (on, options) => {
   C = options.palette === 'light' ? LIGHT : DARK
   const prod = typeof options.prodPattern === 'string' ? options.prodPattern : ''
-  PROD = prod && compiles(prod) ? new RegExp(prod) : null
+  // Without regard to case: a marker that misses PROD is worse than one too many.
+  PROD = prod && compiles(prod) ? new RegExp(prod, 'i') : null
   PROMPT = promptPattern(typeof options.refPattern === 'string' ? options.refPattern : '')
 
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
@@ -342,6 +379,8 @@ export const register: Register = (on, options) => {
     const text = e.props.text.replace(FRAMING, '').trim()
     const body = e.props.isExpanded ? text : (text.split('\n')[0] as string)
     const isNotice = text.startsWith('[communicator]')
+    // The plugin's other notices (a task announced, a warning) carry no message.
+    const isBoard = noticeIds(text).length > 0
     // Once Claude has read them, the notice shows the messages (ctrl+o: the notice).
     const kept = isNotice ? await read($, board) : {}
     const read_ = noticeIds(text).flatMap(id => (kept[id] ? [[id, kept[id]] as const] : []))
@@ -349,7 +388,7 @@ export const register: Register = (on, options) => {
       <Box flexDirection="row" marginTop={1}>
         <Box width={1} flexShrink={0} backgroundColor={C.peer} />
         <Box flexDirection="column" flexGrow={1} flexShrink={1} paddingLeft={1}>
-          <Text color={C.peer} bold>{isNotice ? '✉ Communicator board message' : `✉ Message from ${e.props.from?.name ?? 'another Claude session'}`}</Text>
+          <Text color={C.peer} bold>{isBoard ? '✉ Communicator board message' : isNotice ? '✉ Communicator notice' : `✉ Message from ${e.props.from?.name ?? 'another Claude session'}`}</Text>
           {read_.length > 0 && !e.props.isExpanded
             ? read_.map(([id, m]) => (
                 <Text key={id}>
@@ -383,7 +422,10 @@ export const register: Register = (on, options) => {
 
   // Its arrival also raises a toast, for when the transcript is scrolled away.
   on('session.receive', async ($, e, next) => {
-    if (!e.agentId && isPeer(e.origin.kind, e.text)) $.ui.toast('✉ New message from another Claude session', { key: 'focus-colors-peer' })
+    if (!e.agentId && isPeer(e.origin.kind, e.text)) {
+      const isNotice = !PEER_KINDS.has(e.origin.kind) && noticeIds(e.text).length === 0
+      $.ui.toast(isNotice ? '✉ Communicator notice' : '✉ New message from another Claude session', { key: 'focus-colors-peer' })
+    }
     return next(e)
   })
 

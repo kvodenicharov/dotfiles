@@ -57,13 +57,13 @@ test('a typed prompt gets its refs, paths and code highlighted', { options: { re
     surface: 'terminal',
     component: 'UserMessage',
     props: {
-      text: 'check D191 in docs/design.md, PR #85, EC-1234 and `make e2e`',
+      text: 'check D191 in docs/design.md, PR #85, ABC-1234 and `make e2e`',
       origin: { kind: 'composer' },
       isExpanded: true,
     },
   })
   const c = await coloured(ui)
-  expect(c['#f5a742']).toEqual(['D191', '#85', 'EC-1234'])
+  expect(c['#f5a742']).toEqual(['D191', '#85', 'ABC-1234'])
   expect(c['#56b6c2']).toEqual(['docs/design.md'])
   expect(c['#7fd88f']).toEqual(['`make e2e`'])
   await ui.unmount()
@@ -89,6 +89,15 @@ test('by default a command naming prod gets a PROD marker, others none', async $
   expect(await hasProd($, 'grep -r product src')).toBe(false)
 })
 
+test('the default PROD pattern takes any case and prod_db or prod1, not product or nonprod', async $ => {
+  for (const hit of ['mysql -h prod_db', 'ENV=PROD ./deploy', 'ssh prod1.example.com', 'gcloud --project=my-Production', 'npm run build:prod']) {
+    expect(await hasProd($, hit)).toBe(true)
+  }
+  for (const miss of ['cd products', 'make reproduce', 'kubectl --context nonprod get pods']) {
+    expect(await hasProd($, miss)).toBe(false)
+  }
+})
+
 test('prodPattern replaces the default, and empty turns the marker off', { options: { prodPattern: 'my-project-123' } }, async $ => {
   expect(await hasProd($, 'bq query "select 1 from my-project-123.x.y"')).toBe(true)
   expect(await hasProd($, 'kubectl --context prod get pods')).toBe(false)
@@ -102,9 +111,9 @@ test('a broken pattern is ignored, not fatal', { options: { prodPattern: '(', re
   expect(await hasProd($, 'kubectl --context prod get pods')).toBe(false)
   const ui = await $.ui.mount({
     plugin: 'focus-colors', surface: 'terminal', component: 'UserMessage',
-    props: { text: 'see EC-1', origin: { kind: 'composer' }, isExpanded: true },
+    props: { text: 'see ABC-1', origin: { kind: 'composer' }, isExpanded: true },
   })
-  expect((await coloured(ui))['#f5a742']).toEqual(['EC-1'])
+  expect((await coloured(ui))['#f5a742']).toEqual(['ABC-1'])
   await ui.unmount()
 })
 
@@ -126,7 +135,7 @@ test('a message from another session gets a blue bar and a sender header', async
     surface: 'terminal',
     component: 'UserMessage',
     props: {
-      text: '[communicator] 1 new board message(s) for you / claude-code-plugins: #454.',
+      text: '[communicator] 1 new board message(s) for you / myrepo: #454.',
       origin: { kind: 'peer' },
       isExpanded: true,
     },
@@ -249,4 +258,72 @@ test('before Claude reads them, and in ctrl+o, the notice line shows', async ($,
   })
   expect((await expanded.findAll({ type: 'Text' })).map(el => el.text).join('\n')).toContain('Read them with')
   await expanded.unmount()
+})
+
+async function reply($: any, text: string) {
+  const ui = await $.ui.mount({ plugin: 'focus-colors', surface: 'terminal', component: 'AssistantMessage', props: { text, isFirstOfReply: false } })
+  const all = (await ui.findAll({ type: 'Text' })) as { props: Record<string, unknown>; text: string }[]
+  const c = await coloured(ui)
+  await ui.unmount()
+  return { c, texts: all.map(el => el.text), italics: all.filter(el => el.props.italic).map(el => el.text) }
+}
+
+test('globs and escaped marks are not emphasis', async $ => {
+  const globs = await reply($, 'Match *.ts and *.js files, but *this* is.')
+  expect(globs.italics).toEqual(['this'])
+  expect(globs.texts.join('\n')).toContain('Match *.ts and *.js files')
+  const escaped = await reply($, 'an escaped \\*star\\* and snake\\_case')
+  expect(escaped.italics).toEqual([])
+  expect(escaped.texts.join('\n')).toContain('an escaped *star* and snake_case')
+})
+
+test('a heading keeps a name that ends in #, and drops a closing run', async $ => {
+  expect((await reply($, '## Porting to C#')).c['#9d7cd8']).toEqual(['Porting to C#'])
+  expect((await reply($, '## Closed ##')).c['#9d7cd8']).toEqual(['Closed'])
+})
+
+test('a link label draws its code, and a URL keeps its brackets but not the full stop', async $ => {
+  const link = await reply($, 'see [`foo.ts`](src/foo.ts:3)')
+  expect(link.c['#7fd88f']).toEqual(['foo.ts'])
+  expect(link.c['#808080']).toEqual([' (src/foo.ts:3)'])
+  const url = await reply($, 'read https://en.wikipedia.org/wiki/Foo_(bar). Then stop.')
+  expect(url.c['#fab283']).toEqual(['https://en.wikipedia.org/wiki/Foo_(bar)'])
+})
+
+test('two trailing spaces break a line; a plain newline joins', async $ => {
+  const { texts } = await reply($, 'one  \ntwo\nthree')
+  expect(texts).toContain('one\ntwo three')
+})
+
+async function prompt($: any, text: string) {
+  const ui = await $.ui.mount({ plugin: 'focus-colors', surface: 'terminal', component: 'UserMessage', props: { text, origin: { kind: 'composer' }, isExpanded: true } })
+  const c = await coloured(ui)
+  const texts = ((await ui.findAll({ type: 'Text' })) as { text: string }[]).map(el => el.text)
+  await ui.unmount()
+  return { c, texts }
+}
+
+test('a group in refPattern loses no text and keeps the quotes coloured', { options: { refPattern: 'D(\\d{2,4})' } }, async $ => {
+  const text = 'rename "old name" to "new name" per D123'
+  const { c, texts } = await prompt($, text)
+  expect(texts).toContain(text)
+  expect(c['#e5c07b']).toEqual(['"old name"', '"new name"'])
+  expect(c['#f5a742']).toEqual(['D123'])
+})
+
+test('words with a slash or a dash are not paths or tickets', async $ => {
+  const { c } = await prompt($, 'and/or UTF-8 on 12/30/2026, see src/a.ts. Also ./run, plugins/x/y and ABC-12')
+  expect(c['#56b6c2']).toEqual(['src/a.ts', './run', 'plugins/x/y'])
+  expect(c['#f5a742']).toEqual(['ABC-12'])
+})
+
+test('a communicator notice that names no message is not called one', async $ => {
+  expect(await peerHeader($, '[communicator] Announced that alice is working on ABC-1 in shop.', 'unclassified')).toBe('✉ Communicator notice')
+})
+
+test('a bracket before many code spans does not hang, and a last backslash stays', async $ => {
+  const spans = Array.from({ length: 60 }, (_, i) => `\`a${i}\``).join(', ')
+  const { c } = await reply($, `[one of ${spans}`)
+  expect(c['#7fd88f']?.length).toBe(60)
+  expect((await reply($, 'installed in C:\\')).texts).toContain('installed in C:\\')
 })

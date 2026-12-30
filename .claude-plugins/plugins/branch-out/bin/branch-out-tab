@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Opens a new tmux window (inside tmux, on any system) or a new tab in the front
+# window of the terminal Claude Code runs in (Ghostty or iTerm2, macOS) and
+# starts a fork of the given Claude session there.
+# Usage: branch-out-tab <session-id> [dir]
+# Set BRANCH_OUT_TERMINAL=tmux|ghostty|iterm to override the detection.
+set -eu
+session_id="${1:?session id required}"
+# Absolute, so the walk up from it below ends.
+dir="$(cd "${2:-$PWD}" && pwd)"
+
+# The id is typed into the new tab's shell: take nothing but an id.
+if [[ ! "$session_id" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]]; then
+  echo "branch-out: not a session id: $session_id" >&2
+  exit 1
+fi
+
+# Claude Code keeps a session under the folder it was started in, and finds it
+# again only from there. The shell may have moved into a subfolder since: walk
+# up to the folder that holds this session. Not found, $dir stays as given.
+projects="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
+probe="$dir"
+while [[ -n "$probe" && "$probe" != / ]]; do
+  if [[ -f "$projects/$(printf %s "$probe" | sed 's/[^A-Za-z0-9]/-/g')/$session_id.jsonl" ]]; then
+    dir="$probe"
+    break
+  fi
+  probe="$(dirname "$probe")"
+done
+
+terminal="${BRANCH_OUT_TERMINAL:-}"
+if [[ -z "$terminal" && -n "${TMUX:-}" ]]; then terminal=tmux; fi
+
+if [[ "$terminal" == tmux ]]; then
+  # Typed into the window's shell rather than run as its command: the shell sets
+  # up PATH, and the window stays open when Claude exits.
+  pane="$(tmux new-window -P -F '#{pane_id}' -c "$dir")"
+  tmux send-keys -t "$pane" "claude --resume '$session_id' --fork-session" Enter
+  exit 0
+fi
+
+if [[ "$(uname -s)" != Darwin ]] || ! command -v osascript >/dev/null 2>&1; then
+  echo "branch-out: outside tmux it needs macOS — it opens the fork tab in Ghostty or iTerm2 over AppleScript, which is not available on $(uname -s)." >&2
+  echo "branch-out: to fork by hand, open a new terminal in $dir and run: claude --resume $session_id --fork-session" >&2
+  exit 1
+fi
+
+if [[ -z "$terminal" ]]; then
+  case "${TERM_PROGRAM:-}" in
+    ghostty) terminal=ghostty ;;
+    iTerm.app) terminal=iterm ;;
+  esac
+fi
+# Inside screen TERM_PROGRAM is overwritten; fall back to the vars
+# each terminal exports into its sessions.
+if [[ -z "$terminal" ]]; then
+  if [[ -n "${GHOSTTY_RESOURCES_DIR:-}" ]]; then terminal=ghostty
+  elif [[ -n "${ITERM_SESSION_ID:-}" || "${LC_TERMINAL:-}" == iTerm2 ]]; then terminal=iterm
+  fi
+fi
+
+case "$terminal" in
+  ghostty)
+    osascript - "$session_id" "$dir" <<'APPLESCRIPT'
+on run argv
+  set sid to item 1 of argv
+  set wd to item 2 of argv
+  tell application "Ghostty"
+    set cfg to new surface configuration
+    set initial working directory of cfg to wd
+    set initial input of cfg to "claude --resume " & quoted form of sid & " --fork-session" & linefeed
+    new tab in front window with configuration cfg
+  end tell
+end run
+APPLESCRIPT
+    ;;
+  iterm)
+    osascript - "$session_id" "$dir" <<'APPLESCRIPT'
+on run argv
+  set sid to item 1 of argv
+  set wd to item 2 of argv
+  set cmd to "cd " & quoted form of wd & " && claude --resume " & quoted form of sid & " --fork-session"
+  tell application "iTerm"
+    if (count of windows) is 0 then
+      set newTab to current tab of (create window with default profile)
+    else
+      tell current window to set newTab to (create tab with default profile)
+    end if
+    tell current session of newTab to write text cmd
+  end tell
+end run
+APPLESCRIPT
+    ;;
+  *)
+    echo "branch-out: unsupported terminal (TERM_PROGRAM=${TERM_PROGRAM:-unset}). Supported: tmux, Ghostty, iTerm2. Set BRANCH_OUT_TERMINAL=tmux|ghostty|iterm to override." >&2
+    exit 1
+    ;;
+esac

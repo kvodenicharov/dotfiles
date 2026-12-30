@@ -389,29 +389,38 @@ link_claude_md() {
     print_success "~/.claude/CLAUDE.md imports $ref"
 }
 
-# Claude Code plugins from the local marketplace in .claude-plugins
+# Claude Code plugins from the local marketplace in .claude-plugins: installs the
+# missing ones and updates the ones installed from here before.
 install_claude_plugins() {
     local marketplace="$DOTFILES_DIR/.claude-plugins"
     [[ -f "$marketplace/.claude-plugin/marketplace.json" ]] || return 0
     command_exists claude || {
-        print_warning "Claude Code not installed, skipping its plugins."
-        echo "Install them later with: claude plugin install focus-colors --marketplace $marketplace"
+        print_warning "Claude Code not installed, skipping its plugins. Run install.sh again once it is."
         return 0
     }
 
-    print_header "Claude Code plugins"
-    confirm "Install the focus-colors Claude Code plugin?" || return 0
+    local plugins=() dir
+    for dir in "$marketplace"/plugins/*/; do plugins+=("$(basename "$dir")"); done
 
-    # The same plugin from another marketplace would colour everything twice
-    if claude plugin list --json 2>/dev/null | grep -q '"id": "focus-colors@'; then
-        print_warning "focus-colors is already installed, skipping."
-        return 0
+    print_header "Claude Code plugins"
+    confirm "Install or update the Claude Code plugins (${plugins[*]})?" || return 0
+
+    local installed name
+    installed="$(claude plugin list --json 2>/dev/null || true)"
+    if [[ "$installed" == *'@dotfiles"'* ]]; then
+        claude plugin marketplace update dotfiles || print_warning "Could not refresh the dotfiles marketplace"
     fi
-    if claude plugin install focus-colors --marketplace "$marketplace"; then
-        print_success "focus-colors installed (restart Claude Code to load it)"
-    else
-        print_warning "claude plugin install focus-colors failed"
-    fi
+    for name in "${plugins[@]}"; do
+        if [[ "$installed" == *"\"id\": \"$name@dotfiles\""* ]]; then
+            claude plugin update "$name@dotfiles" || print_warning "Updating $name failed"
+        elif [[ "$installed" == *"\"id\": \"$name@"* ]]; then
+            # The same plugin from two marketplaces would run twice
+            print_warning "$name is already installed from another marketplace, skipping."
+        else
+            claude plugin install "$name" --marketplace "$marketplace" || print_warning "Installing $name failed"
+        fi
+    done
+    echo "Restart Claude Code to load them. The changed-files sidebar needs the fullscreen layout: run /tui fullscreen once."
 }
 
 # Main installation process

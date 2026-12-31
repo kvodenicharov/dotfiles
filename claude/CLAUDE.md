@@ -38,4 +38,4 @@ Ground it in what happened, with evidence. "Be more careful" is not a proposal; 
 
 ## Teach one thing
 
-When the work is done, add a short "Worth knowing" note: one concept, pattern or tool the session actually used that I may not know, in 3–5 lines, with where it showed up in this task. Pick what is reusable (a git mechanism, a design pattern, a CLI feature), not trivia. Skip it when nothing qualifies. Check memory first so topics aren't repeated, and save each one taught as a memory.
+When the work is done, add a short "Worth knowing" note: one concept, pattern or tool the session actually used that I may not know, in 3–5 lines, with where it showed up in this task. Pick what is reusable (a git mechanism, a design pattern, a CLI feature), not trivia. Skip it when nothing qualifies.
